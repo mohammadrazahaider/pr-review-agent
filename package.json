@@ -1,5 +1,6 @@
 {
   "name": "pr-review-agent",
+  
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
@@ -13,14 +14,15 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "commonjs",
+  "type": "module",
   "bugs": {
     "url": "https://github.com/mohammadrazahaider/pr-review-agent/issues"
   },
   "homepage": "https://github.com/mohammadrazahaider/pr-review-agent#readme",
   "dependencies": {
     "dotenv": "^18.0.10",
-    "express": "^5.3.0"
+    "express": "^5.3.0",
+    "octokit": "^5.0.7"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",

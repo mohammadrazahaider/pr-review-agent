@@ -1,6 +1,34 @@
 import "dotenv/config";
 import express from "express";
 import crypto from "crypto";
+import fs from "fs";
+import { App } from "octokit";
+const ghApp = new App({
+  appId: process.env.APP_ID!,
+  privateKey: fs.readFileSync(process.env.PRIVATE_KEY_PATH!, "utf8"),
+});
+
+async function handlePR(payload: any) {
+  const octokit = await ghApp.getInstallationOctokit(payload.installation.id);
+  const owner = payload.repository.owner.login;
+  const repo = payload.repository.name;
+  const pull_number = payload.pull_request.number;
+
+  const diff = await octokit.request(
+    "GET /repos/{owner}/{repo}/pulls/{pull_number}",
+    { owner, repo, pull_number, headers: { accept: "application/vnd.github.v3.diff" } }
+  );
+  console.log("---- DIFF ----");
+  console.log(String(diff.data).slice(0, 500));
+
+  await octokit.rest.issues.createComment({
+    owner,
+    repo,
+    issue_number: pull_number,
+    body: "👋 Hi! Main PR Review Agent hoon. Review jaldi shuru hoga!",
+  });
+  console.log("Comment posted on PR", pull_number);
+}
 
 const app = express();
 app.use(express.raw({ type: "application/json" }));
@@ -24,13 +52,13 @@ app.post("/webhook", (req, res) => {
 
   const event = req.headers["x-github-event"];
   const payload = JSON.parse(req.body.toString());
-  if (event === "pull_request") {
-    console.log(
-      payload.action,
-      payload.pull_request.number,
-      payload.repository.full_name
-    );
-  }
+  if (
+  event === "pull_request" &&
+  ["opened", "synchronize", "reopened"].includes(payload.action)
+) {
+  console.log(payload.action, payload.pull_request.number, payload.repository.full_name);
+  handlePR(payload).catch(console.error);
+}
   res.status(200).send("ok");
 });
 
