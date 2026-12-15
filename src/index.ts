@@ -3,6 +3,7 @@ import express from "express";
 import crypto from "crypto";
 import fs from "fs";
 import { App } from "octokit";
+import { reviewDiff, splitDiffByFile, Issue } from "./review.js";
 const ghApp = new App({
   appId: process.env.APP_ID!,
   privateKey: fs.readFileSync(process.env.PRIVATE_KEY_PATH!, "utf8"),
@@ -18,16 +19,35 @@ async function handlePR(payload: any) {
     "GET /repos/{owner}/{repo}/pulls/{pull_number}",
     { owner, repo, pull_number, headers: { accept: "application/vnd.github.v3.diff" } }
   );
-  console.log("---- DIFF ----");
-  console.log(String(diff.data).slice(0, 500));
+
+  const chunks = splitDiffByFile(String(diff.data))
+    .filter((c) => !c.includes("package-lock.json"))
+    .map((c) => c.slice(0, 15000));
+
+  console.log("Reviewing", chunks.length, "file(s)...");
+  const all: Issue[] = [];
+  for (const chunk of chunks) {
+    all.push(...(await reviewDiff(chunk)));
+  }
+
+  const body =
+    all.length === 0
+      ? "✅ No major issues found."
+      : "## 🤖 PR Review\n\n" +
+        all
+          .map(
+            (i) =>
+              `- **[${i.severity}]** \`${i.file}\` (line ~${i.line}): ${i.issue}\n  💡 ${i.suggestion}`
+          )
+          .join("\n");
 
   await octokit.rest.issues.createComment({
     owner,
     repo,
     issue_number: pull_number,
-    body: "👋 Hi! Main PR Review Agent hoon. Review jaldi shuru hoga!",
+    body,
   });
-  console.log("Comment posted on PR", pull_number);
+  console.log("Review posted on PR", pull_number, "- issues:", all.length);
 }
 
 const app = express();
