@@ -3,7 +3,7 @@ import express from "express";
 import crypto from "crypto";
 import fs from "fs";
 import { App } from "octokit";
-import { reviewDiff, splitDiffByFile, Issue } from "./review.js";
+import { parseDiff, reviewFile } from "./review";
 const ghApp = new App({
   appId: process.env.APP_ID!,
   privateKey: fs.readFileSync(process.env.PRIVATE_KEY_PATH!, "utf8"),
@@ -20,34 +20,60 @@ async function handlePR(payload: any) {
     { owner, repo, pull_number, headers: { accept: "application/vnd.github.v3.diff" } }
   );
 
-  const chunks = splitDiffByFile(String(diff.data))
-    .filter((c) => !c.includes("package-lock.json"))
-    .map((c) => c.slice(0, 15000));
+  const files = parseDiff(String(diff.data));
+  console.log("Reviewing", files.length, "file(s)...");
 
-  console.log("Reviewing", chunks.length, "file(s)...");
-  const all: Issue[] = [];
-  for (const chunk of chunks) {
-    all.push(...(await reviewDiff(chunk)));
+  const inline: { path: string; line: number; side: "RIGHT"; body: string }[] = [];
+  const general: string[] = [];
+  let failed = 0;
+
+  for (const f of files) {
+    try {
+      const issues = await reviewFile(f);
+      for (const i of issues) {
+        const body = `**[${i.severity}]** ${i.issue}\n\n💡 ${i.suggestion}`;
+        if (f.validLines.has(i.line)) {
+          inline.push({ path: f.path, line: i.line, side: "RIGHT", body });
+        } else {
+          general.push(
+            `- **[${i.severity}]** \`${f.path}\` (line ~${i.line}): ${i.issue}\n  - 💡 ${i.suggestion}`
+          );
+        }
+      }
+    } catch (err) {
+      failed++;
+      console.error("Review failed for", f.path, err);
+    }
   }
 
-  const body =
-    all.length === 0
-      ? "✅ No major issues found."
-      : "## 🤖 PR Review\n\n" +
-        all
-          .map(
-            (i) =>
-              `- **[${i.severity}]** \`${i.file}\` (line ~${i.line}): ${i.issue}\n  💡 ${i.suggestion}`
-          )
-          .join("\n");
+  if (files.length > 0 && failed === files.length) {
+    console.log("All file reviews failed; not posting anything.");
+    return;
+  }
 
-  await octokit.rest.issues.createComment({
-    owner,
-    repo,
-    issue_number: pull_number,
-    body,
-  });
-  console.log("Review posted on PR", pull_number, "- issues:", all.length);
+  const total = inline.length + general.length;
+  let summary = "## 🤖 PR Review\n\n";
+  summary += total === 0 ? "✅ No major issues found.\n" : `Found **${total}** issue(s).\n`;
+  if (general.length) summary += "\n**Other notes:**\n" + general.join("\n") + "\n";
+  if (failed) summary += `\n⚠️ ${failed} file(s) could not be reviewed.\n`;
+
+  try {
+    await octokit.rest.pulls.createReview({
+      owner,
+      repo,
+      pull_number,
+      commit_id: payload.pull_request.head.sha,
+      event: "COMMENT",
+      body: summary,
+      comments: inline,
+    });
+  } catch (err) {
+    console.error("createReview failed, falling back to a normal comment:", err);
+    const fallback =
+      summary + "\n" + inline.map((c) => `- \`${c.path}\` L${c.line}: ${c.body}`).join("\n");
+    await octokit.rest.issues.createComment({ owner, repo, issue_number: pull_number, body: fallback });
+  }
+  console.log("Review posted on PR", pull_number, "- issues:", total);
 }
 
 const app = express();
