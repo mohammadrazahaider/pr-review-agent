@@ -1,0 +1,152 @@
+{
+  "summary": {
+    "total_cases": 20,
+    "errored": 0,
+    "detection_rate": "12/12 (100%)",
+    "false_alarm_rate": "1/8 (13%)",
+    "avg_latency_ms": 3928,
+    "p95_latency_ms": 7910
+  },
+  "rows": [
+    {
+      "name": "sql-injection",
+      "type": "bug",
+      "outcome": "TP",
+      "issues": 1,
+      "ms": 6937
+    },
+    {
+      "name": "off-by-one",
+      "type": "bug",
+      "outcome": "TP",
+      "issues": 1,
+      "ms": 2538
+    },
+    {
+      "name": "hardcoded-secret",
+      "type": "bug",
+      "outcome": "TP",
+      "issues": 1,
+      "ms": 2287
+    },
+    {
+      "name": "undefined-variable",
+      "type": "bug",
+      "outcome": "TP",
+      "issues": 1,
+      "ms": 2777
+    },
+    {
+      "name": "null-deref",
+      "type": "bug",
+      "outcome": "TP",
+      "issues": 1,
+      "ms": 4204
+    },
+    {
+      "name": "missing-await",
+      "type": "bug",
+      "outcome": "TP",
+      "issues": 1,
+      "ms": 5025
+    },
+    {
+      "name": "assignment-in-if",
+      "type": "bug",
+      "outcome": "TP",
+      "issues": 1,
+      "ms": 5631
+    },
+    {
+      "name": "divide-by-zero",
+      "type": "bug",
+      "outcome": "TP",
+      "issues": 1,
+      "ms": 3800
+    },
+    {
+      "name": "command-injection",
+      "type": "bug",
+      "outcome": "TP",
+      "issues": 1,
+      "ms": 5231
+    },
+    {
+      "name": "infinite-loop",
+      "type": "bug",
+      "outcome": "TP",
+      "issues": 1,
+      "ms": 3089
+    },
+    {
+      "name": "xss-innerhtml",
+      "type": "bug",
+      "outcome": "TP",
+      "issues": 1,
+      "ms": 2144
+    },
+    {
+      "name": "hardcoded-password",
+      "type": "bug",
+      "outcome": "TP",
+      "issues": 1,
+      "ms": 7910
+    },
+    {
+      "name": "clean-add",
+      "type": "clean",
+      "outcome": "TN",
+      "issues": 0,
+      "ms": 4654
+    },
+    {
+      "name": "clean-sum",
+      "type": "clean",
+      "outcome": "TN",
+      "issues": 0,
+      "ms": 1684
+    },
+    {
+      "name": "clean-param-query",
+      "type": "clean",
+      "outcome": "TN",
+      "issues": 0,
+      "ms": 4361
+    },
+    {
+      "name": "clean-env-key",
+      "type": "clean",
+      "outcome": "TN",
+      "issues": 0,
+      "ms": 1517
+    },
+    {
+      "name": "clean-debounce",
+      "type": "clean",
+      "outcome": "FP",
+      "issues": 1,
+      "ms": 3272
+    },
+    {
+      "name": "clean-async",
+      "type": "clean",
+      "outcome": "TN",
+      "issues": 0,
+      "ms": 3988
+    },
+    {
+      "name": "clean-safe-average",
+      "type": "clean",
+      "outcome": "TN",
+      "issues": 0,
+      "ms": 6363
+    },
+    {
+      "name": "clean-textcontent",
+      "type": "clean",
+      "outcome": "TN",
+      "issues": 0,
+      "ms": 1142
+    }
+  ]
+}
