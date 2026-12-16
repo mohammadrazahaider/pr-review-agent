@@ -29,6 +29,7 @@ flowchart LR
   F --> G["Skip comments the bot already posted"]
   G --> H["Post inline review comments"]
   C --> I[("Neon Postgres - review history")]
+```
 
 ## Evaluation & Benchmarks
 
