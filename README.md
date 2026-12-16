@@ -29,3 +29,18 @@ flowchart LR
   F --> G["Skip comments the bot already posted"]
   G --> H["Post inline review comments"]
   C --> I[("Neon Postgres - review history")]
+
+## Evaluation & Benchmarks
+
+Evaluated against a 20-case benchmark suite (`evals/cases.ts`) covering 12 vulnerable/buggy diffs (SQL injection, XSS, command injection, hardcoded secrets, off-by-one, null dereference, missing `await`, infinite loops) and 8 clean diffs.
+
+| Metric | Result | Notes |
+| :--- | :--- | :--- |
+| **Total Test Cases** | `20` | 12 buggy cases, 8 clean cases |
+| **Detection Rate (Recall)** | `12/12 (100%)` | Caught all security & logic bugs |
+| **False Alarm Rate (FPR)** | `1/8 (13%)` | 7/8 clean PRs passed without noise |
+| **Average Latency** | `3.93s` (`3928 ms`) | End-to-end LLM review response time |
+| **P95 Latency** | `7.91s` (`7910 ms`) | 95th percentile response time |
+| **Runtime Errors** | `0` | 100% completion across all runs |
+
+Full per-case results are available in [`evals/results.json`](evals/results.json).
